@@ -11,7 +11,22 @@ public class UserService {
     @Autowired
     private UserRepository userRepository;
 
-    public User saveUser(User user) {
-        return userRepository.save(user);
-    }
+    @Autowired
+    private EventProducer eventProducer;
+
+    @Autowired
+private EventService eventService;
+
+public User saveUser(User user) {
+    User savedUser = userRepository.save(user);
+
+    eventService.saveEvent(
+        "User created: " + savedUser.getEmail(),
+        "USER_CREATED"
+    );
+
+    eventProducer.sendMessage("User created: " + savedUser.getEmail());
+
+    return savedUser;
+}
 }
